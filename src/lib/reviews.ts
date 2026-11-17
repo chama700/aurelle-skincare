@@ -1,0 +1,400 @@
+import type { CategorySlug, Review } from "./types";
+import { getProduct } from "./products";
+
+export const reviews: Review[] = [
+  {
+    productSlug: "lumiere-hydra-serum",
+    author: "Camille R.",
+    location: "Lyon, France",
+    rating: 5,
+    title: "My skin finally drinks it in",
+    body: "I have dehydrated, slightly reactive skin and most hyaluronic serums leave me tight by lunchtime. Lumière is different — skin looks plump all day and makeup sits beautifully on top.",
+    date: "2026-10-02",
+    skinType: "Dry, sensitive",
+    verified: true,
+  },
+  {
+    productSlug: "lumiere-hydra-serum",
+    author: "Priya S.",
+    location: "London, UK",
+    rating: 5,
+    title: "Quietly transformative",
+    body: "No scent, no stickiness, just very comfortable skin. On my third bottle and the fine lines around my eyes look so much softer.",
+    date: "2026-08-17",
+    skinType: "Combination",
+    verified: true,
+  },
+  {
+    productSlug: "lumiere-hydra-serum",
+    author: "Hannah W.",
+    location: "Toronto, Canada",
+    rating: 4,
+    title: "Beautiful texture",
+    body: "Lovely silky gel that absorbs instantly. I'd love a larger refill size, but the formula itself is perfect.",
+    date: "2026-06-04",
+    skinType: "Normal",
+    verified: true,
+  },
+  {
+    productSlug: "solaire-c15-serum",
+    author: "Elena M.",
+    location: "Milan, Italy",
+    rating: 5,
+    title: "Dark spots visibly faded",
+    body: "I have sun spots from years of summers on the coast. After six weeks they're noticeably lighter and my skin has a glow I haven't seen in years.",
+    date: "2026-09-12",
+    skinType: "Normal",
+    verified: true,
+  },
+  {
+    productSlug: "solaire-c15-serum",
+    author: "Jordan T.",
+    location: "Austin, USA",
+    rating: 5,
+    title: "The only vitamin C that doesn't sting",
+    body: "Every other 15% serum has irritated me. This one tingles for a second and that's it. Bottle design keeps it from oxidising too.",
+    date: "2026-07-21",
+    skinType: "Combination",
+    verified: true,
+  },
+  {
+    productSlug: "velours-daily-moisturizer",
+    author: "Sofia L.",
+    location: "Madrid, Spain",
+    rating: 5,
+    title: "Barrier saviour",
+    body: "Over-exfoliated my skin last winter and this rebuilt it in a week. Now I use it every day — rich enough for winter, light enough for summer.",
+    date: "2026-10-20",
+    skinType: "Dry",
+    verified: true,
+  },
+  {
+    productSlug: "velours-daily-moisturizer",
+    author: "Mei C.",
+    location: "Singapore",
+    rating: 5,
+    title: "Love the refill pods",
+    body: "Gorgeous jar that I'm happy to keep on my vanity, and the refills click in so easily. The cream itself feels like velvet.",
+    date: "2026-05-30",
+    skinType: "Combination",
+    verified: true,
+  },
+  {
+    productSlug: "douceur-cleansing-gel",
+    author: "Amélie D.",
+    location: "Paris, France",
+    rating: 5,
+    title: "Gentle but thorough",
+    body: "Removes my mineral sunscreen completely and my skin never feels stripped. I finally stopped double cleansing.",
+    date: "2026-09-02",
+    skinType: "Sensitive",
+    verified: true,
+  },
+  {
+    productSlug: "douceur-cleansing-gel",
+    author: "Rachel K.",
+    location: "New York, USA",
+    rating: 4,
+    title: "Calming and soft",
+    body: "Such a soothing cleanser. Low foam so it took a day to get used to, but my redness has calmed down considerably.",
+    date: "2026-04-11",
+    skinType: "Sensitive",
+    verified: true,
+  },
+  {
+    productSlug: "ecran-mineral-spf50",
+    author: "Aisha B.",
+    location: "Dubai, UAE",
+    rating: 5,
+    title: "Zero white cast on deep skin",
+    body: "I've given up on mineral sunscreens so many times. This one disappears completely on my skin tone and actually looks glowy.",
+    date: "2026-10-28",
+    skinType: "Oily",
+    verified: true,
+  },
+  {
+    productSlug: "ecran-mineral-spf50",
+    author: "Lucy F.",
+    location: "Sydney, Australia",
+    rating: 5,
+    title: "Replaced my primer",
+    body: "Makeup glides over it. It's the first SPF I genuinely look forward to applying.",
+    date: "2026-07-03",
+    skinType: "Normal",
+    verified: true,
+  },
+  {
+    productSlug: "nuit-profonde-night-cream",
+    author: "Isabelle G.",
+    location: "Geneva, Switzerland",
+    rating: 5,
+    title: "Visible results, no irritation",
+    body: "I'm 52 and have tried many retinoids. This is the first that gave me results without flaking. Skin is smoother and firmer along my jawline.",
+    date: "2026-09-25",
+    skinType: "Dry",
+    verified: true,
+  },
+  {
+    productSlug: "nuit-profonde-night-cream",
+    author: "Nora H.",
+    location: "Copenhagen, Denmark",
+    rating: 5,
+    title: "I wake up glowing",
+    body: "Luxurious texture that feels like a treat at the end of the day. My skin looks rested even when I'm not.",
+    date: "2026-06-19",
+    skinType: "Normal",
+    verified: true,
+  },
+  {
+    productSlug: "regard-eye-contour",
+    author: "Grace O.",
+    location: "Dublin, Ireland",
+    rating: 5,
+    title: "The steel tip is everything",
+    body: "Keep it in the fridge and use it each morning. Puffiness gone within minutes, and my concealer creases far less.",
+    date: "2026-08-08",
+    skinType: "Combination",
+    verified: true,
+  },
+  {
+    productSlug: "regard-eye-contour",
+    author: "Valentina P.",
+    location: "Rome, Italy",
+    rating: 4,
+    title: "Gentle on contact lenses",
+    body: "Never stings, even with my lenses in. Dark circles are softer after a month.",
+    date: "2026-05-15",
+    skinType: "Sensitive",
+    verified: true,
+  },
+  {
+    productSlug: "polissage-enzyme-treatment",
+    author: "Chloé V.",
+    location: "Brussels, Belgium",
+    rating: 5,
+    title: "Glass skin on Sundays",
+    body: "Ten minutes and my skin looks polished. No grit, no burning — just smooth, bright skin the next morning.",
+    date: "2026-10-09",
+    skinType: "Oily",
+    verified: true,
+  },
+  {
+    productSlug: "polissage-enzyme-treatment",
+    author: "Maya R.",
+    location: "Los Angeles, USA",
+    rating: 5,
+    title: "Better than a facial",
+    body: "My texture issues around my chin have improved so much. I use it every Sunday evening without fail.",
+    date: "2026-03-27",
+    skinType: "Combination",
+    verified: true,
+  },
+  {
+    productSlug: "elixir-dor-facial-oil",
+    author: "Margaux B.",
+    location: "Bordeaux, France",
+    rating: 5,
+    title: "The scent alone",
+    body: "Neroli and lavender — it's like a spa in a bottle. My dry skin feels nourished all night and glows in the morning.",
+    date: "2026-10-14",
+    skinType: "Dry",
+    verified: true,
+  },
+  {
+    productSlug: "elixir-dor-facial-oil",
+    author: "Olivia N.",
+    location: "Melbourne, Australia",
+    rating: 5,
+    title: "Doesn't break me out",
+    body: "I was nervous about using an oil on combination skin, but this absorbs completely and my skin is calmer than ever.",
+    date: "2026-07-29",
+    skinType: "Combination",
+    verified: true,
+  },
+  {
+    productSlug: "brume-essence-mist",
+    author: "Laila A.",
+    location: "Marrakech, Morocco",
+    rating: 5,
+    title: "A moment of calm",
+    body: "The finest mist I've ever used. Real rose scent, not synthetic. I keep the travel size in my bag all day.",
+    date: "2026-09-08",
+    skinType: "Normal",
+    verified: true,
+  },
+  {
+    productSlug: "brume-essence-mist",
+    author: "Emma J.",
+    location: "Stockholm, Sweden",
+    rating: 4,
+    title: "Lovely for layering",
+    body: "Helps my serum absorb and makes my makeup look less powdery. Wish the bottle were larger.",
+    date: "2026-06-12",
+    skinType: "Dry",
+    verified: true,
+  },
+  {
+    productSlug: "baume-reparateur",
+    author: "Ines F.",
+    location: "Lisbon, Portugal",
+    rating: 5,
+    title: "Lives in my pocket",
+    body: "Lips, cuticles, the dry patch by my nose — it fixes everything. Winter essential.",
+    date: "2026-10-30",
+    skinType: "Dry",
+    verified: true,
+  },
+  {
+    productSlug: "the-complete-ritual",
+    author: "Charlotte E.",
+    location: "Edinburgh, UK",
+    rating: 5,
+    title: "The most beautiful gift",
+    body: "Bought this for my mother's 60th. The linen box is stunning and she now refuses to use anything else.",
+    date: "2026-09-19",
+    skinType: "Normal",
+    verified: true,
+  },
+  {
+    productSlug: "the-complete-ritual",
+    author: "Daniel M.",
+    location: "Chicago, USA",
+    rating: 5,
+    title: "Simple, effective routine",
+    body: "I wanted a routine that just works without thinking. The ritual guide is clear and my skin has never been better.",
+    date: "2026-05-08",
+    skinType: "Oily",
+    verified: true,
+  },
+  {
+    productSlug: "the-discovery-edit",
+    author: "Zoe P.",
+    location: "Auckland, New Zealand",
+    rating: 5,
+    title: "Perfect introduction",
+    body: "Tried everything and immediately ordered the full-size oil and serum using the credit. Great way to start.",
+    date: "2026-10-03",
+    skinType: "Combination",
+    verified: true,
+  },
+];
+
+type PoolReview = Omit<Review, "productSlug">;
+
+/**
+ * Category review pools for newer formulas. Each product draws a stable
+ * selection, so two products in the same category rarely show identical reviews.
+ */
+const pools: Record<CategorySlug, PoolReview[]> = {
+  cleansers: [
+    { author: "Sophie L.", location: "Brussels, Belgium", rating: 5, title: "Clean without the tightness", body: "I've used foaming cleansers for years and assumed tight skin was normal. Two weeks in and my skin feels soft straight after rinsing.", date: "2026-10-12", skinType: "Dry", verified: true },
+    { author: "Rania K.", location: "Amman, Jordan", rating: 5, title: "Takes everything off", body: "Removes my mineral sunscreen and mascara in one go, and the bottle lasts for months. It has completely replaced my old double-cleanse duo.", date: "2026-09-28", skinType: "Combination", verified: true },
+    { author: "Grace T.", location: "Dublin, Ireland", rating: 4, title: "Lovely, gentle texture", body: "Pleasant to massage in and rinses away cleanly. I would love a bigger refill size, otherwise perfect.", date: "2026-08-30", skinType: "Normal", verified: true },
+    { author: "Mei W.", location: "Singapore", rating: 5, title: "My skin is calmer", body: "Fewer red patches around my nose since switching. It feels like a small ritual rather than a chore.", date: "2026-07-19", skinType: "Sensitive", verified: true },
+    { author: "Lucas P.", location: "Lisbon, Portugal", rating: 4, title: "Simple and effective", body: "My partner bought it, I've stolen it. No scent fuss, does the job and leaves skin comfortable.", date: "2026-06-04", skinType: "Oily", verified: false },
+  ],
+  essences: [
+    { author: "Yuna H.", location: "Seoul, South Korea", rating: 5, title: "Skin drinks it in", body: "I press two layers in after cleansing and my serum spreads so much better. My skin looks smoother in the morning.", date: "2026-10-30", skinType: "Combination", verified: true },
+    { author: "Julia M.", location: "Munich, Germany", rating: 5, title: "Quiet glow", body: "Not a dramatic change overnight, but after a month my skin has a softer, more even look. Beautiful bottle too.", date: "2026-09-02", skinType: "Normal", verified: true },
+    { author: "Amara O.", location: "Lagos, Nigeria", rating: 4, title: "Hydrating and light", body: "Great for humid weather when I can't wear much. Wish it came with a refill pod.", date: "2026-08-14", skinType: "Oily", verified: true },
+  ],
+  serums: [
+    { author: "Clara D.", location: "Paris, France", rating: 5, title: "Visible difference by week four", body: "I photographed my skin on day one, as the guide suggests. By week four the texture on my cheeks was noticeably smoother.", date: "2026-10-21", skinType: "Combination", verified: true },
+    { author: "Hana S.", location: "Kyoto, Japan", rating: 5, title: "Elegant texture", body: "Sinks in within seconds and layers well under moisturizer and SPF. No pilling at all, which is rare for me.", date: "2026-09-16", skinType: "Normal", verified: true },
+    { author: "Olivia R.", location: "Melbourne, Australia", rating: 4, title: "Effective, start slowly", body: "Took a couple of weeks for my skin to adjust, as they warn. Now it's my favourite step of the evening.", date: "2026-08-09", skinType: "Dry", verified: true },
+    { author: "Fatima Z.", location: "Casablanca, Morocco", rating: 5, title: "Worth every drop", body: "My skin looks calmer and more even, and the dropper gives exactly the right amount. I'm on my second bottle.", date: "2026-07-27", skinType: "Sensitive", verified: true },
+    { author: "Nina V.", location: "Stockholm, Sweden", rating: 4, title: "Lovely but pricey", body: "Results are real and the formula is beautiful. I just wish the larger size came in a refill.", date: "2026-06-30", skinType: "Combination", verified: false },
+  ],
+  moisturizers: [
+    { author: "Ines B.", location: "Madrid, Spain", rating: 5, title: "Comfort all day", body: "My skin used to feel tight by lunchtime. Now it stays comfortable well into the evening, and makeup sits beautifully.", date: "2026-10-18", skinType: "Dry", verified: true },
+    { author: "Emma J.", location: "Copenhagen, Denmark", rating: 5, title: "The texture!", body: "Melts in like nothing else I've tried. A little goes a long way — the jar has lasted me three months.", date: "2026-09-07", skinType: "Normal", verified: true },
+    { author: "Aiko T.", location: "Osaka, Japan", rating: 4, title: "Great for winter", body: "Exactly what my skin needs when the heating is on. A touch rich for summer days.", date: "2026-08-22", skinType: "Combination", verified: true },
+    { author: "Sara N.", location: "Milan, Italy", rating: 5, title: "Barrier back on track", body: "After over-exfoliating I was red and flaky. This calmed everything down within a week.", date: "2026-07-11", skinType: "Sensitive", verified: true },
+  ],
+  "eye-care": [
+    { author: "Laura G.", location: "Barcelona, Spain", rating: 5, title: "Morning saviour", body: "Puffiness goes down noticeably within minutes. Concealer sits so much more smoothly on top.", date: "2026-10-08", skinType: "Normal", verified: true },
+    { author: "Chloe A.", location: "London, UK", rating: 4, title: "Gentle on my eyes", body: "I wear contact lenses and react to most eye creams. No stinging at all with this one.", date: "2026-09-19", skinType: "Sensitive", verified: true },
+    { author: "Mira S.", location: "Vienna, Austria", rating: 5, title: "Smoother contour", body: "The fine lines at the corners look softer after a month of nightly use. Tiny amount needed.", date: "2026-08-03", skinType: "Dry", verified: true },
+  ],
+  sunscreens: [
+    { author: "Zoe F.", location: "Nice, France", rating: 5, title: "Finally, no white cast", body: "Mineral sunscreens usually look grey on my skin. This blends in completely and doesn't pill under makeup.", date: "2026-10-01", skinType: "Combination", verified: true },
+    { author: "Priya M.", location: "Mumbai, India", rating: 5, title: "Matte all day", body: "Even in humid weather I'm not shiny by the afternoon. It's become a daily non-negotiable.", date: "2026-09-12", skinType: "Oily", verified: true },
+    { author: "Kate H.", location: "Sydney, Australia", rating: 4, title: "Lightweight", body: "Feels like nothing on. I'd love a bigger tube for summer at the beach.", date: "2026-08-25", skinType: "Normal", verified: true },
+  ],
+  masks: [
+    { author: "Alice C.", location: "Geneva, Switzerland", rating: 5, title: "My Sunday ritual", body: "Ten minutes with a cup of tea and my skin looks rested and clear. The texture is beautiful.", date: "2026-10-26", skinType: "Combination", verified: true },
+    { author: "Noor A.", location: "Doha, Qatar", rating: 5, title: "Soft, never tight", body: "Doesn't crack or pull like other masks I've tried. Skin feels soft and looks brighter afterwards.", date: "2026-09-21", skinType: "Normal", verified: true },
+    { author: "Bea L.", location: "Antwerp, Belgium", rating: 4, title: "Lovely results", body: "Clearer pores around my nose after a few weeks. I use it once a week alongside my usual routine.", date: "2026-08-17", skinType: "Oily", verified: true },
+    { author: "Tessa W.", location: "Auckland, New Zealand", rating: 5, title: "A real treat", body: "My skin looks plumper and more rested the next morning. It feels genuinely indulgent.", date: "2026-07-05", skinType: "Dry", verified: false },
+  ],
+  exfoliators: [
+    { author: "Elise M.", location: "Lyon, France", rating: 5, title: "Glass-smooth texture", body: "Rough patches on my chin are gone after three weeks. Gentle enough that I don't get any redness.", date: "2026-10-15", skinType: "Combination", verified: true },
+    { author: "Daniel K.", location: "Tel Aviv, Israel", rating: 4, title: "Effective, go slow", body: "I started every other night as suggested and built up. Pores look much clearer now.", date: "2026-09-09", skinType: "Oily", verified: true },
+    { author: "Sofia R.", location: "Rome, Italy", rating: 5, title: "Brighter skin", body: "My complexion looks more even and serums seem to absorb better. A real step up from scrubs.", date: "2026-08-01", skinType: "Normal", verified: true },
+  ],
+  "facial-oils": [
+    { author: "Anouk V.", location: "Amsterdam, Netherlands", rating: 5, title: "Glow without grease", body: "Absorbs within a minute and leaves my skin soft, not oily. Three drops at night is all it takes.", date: "2026-10-27", skinType: "Dry", verified: true },
+    { author: "Leila H.", location: "Beirut, Lebanon", rating: 5, title: "Marks look softer", body: "Old blemish marks on my cheeks look noticeably faded after two months of nightly use.", date: "2026-09-25", skinType: "Combination", verified: true },
+    { author: "Ruth E.", location: "Edinburgh, UK", rating: 4, title: "Lovely oil", body: "Beautiful quality and a little goes a long way. I mix a drop into my moisturizer in winter.", date: "2026-08-12", skinType: "Normal", verified: true },
+  ],
+  sets: [
+    { author: "Charlotte E.", location: "Edinburgh, UK", rating: 5, title: "The perfect gift", body: "Beautifully presented — the box alone felt special. My sister now uses every product in it.", date: "2026-10-30", skinType: "Normal", verified: true },
+    { author: "Hélène T.", location: "Bordeaux, France", rating: 5, title: "Great value", body: "Buying the set saved me a lot compared with full sizes separately, and the ritual card was genuinely helpful.", date: "2026-09-18", skinType: "Dry", verified: true },
+    { author: "Mina J.", location: "Toronto, Canada", rating: 4, title: "Everything works together", body: "Textures layer beautifully and nothing pills. I'd love a version with travel sizes too.", date: "2026-08-21", skinType: "Combination", verified: true },
+  ],
+};
+
+function hash(s: string) {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return h;
+}
+
+export function getReviews(slug: string): Review[] {
+  const own = reviews.filter((r) => r.productSlug === slug);
+  if (own.length) return own;
+  const product = getProduct(slug);
+  if (!product) return [];
+  const pool = pools[product.category];
+  const start = hash(slug) % pool.length;
+  const count = Math.min(3, pool.length);
+  return Array.from({ length: count }, (_, i) => ({ ...pool[(start + i) % pool.length], productSlug: slug }));
+}
+
+export const testimonials = [
+  {
+    quote:
+      "AURELLE has the restraint of a luxury house and the rigour of a laboratory. My skin has never looked so calm, or so luminous.",
+    author: "Isabelle G.",
+    detail: "Geneva · Nuit Profonde Night Cream",
+    avatar: "/images/avatars/a1.jpg",
+  },
+  {
+    quote:
+      "The first mineral sunscreen that disappears on my skin. I've replaced my primer, my mist and my serum with AURELLE.",
+    author: "Aisha B.",
+    detail: "Dubai · Écran Mineral SPF 50",
+    avatar: "/images/avatars/a2.jpg",
+  },
+  {
+    quote:
+      "Six weeks into Solaire and my sun spots have faded noticeably. The ritual itself feels like a small daily luxury.",
+    author: "Elena M.",
+    detail: "Milan · Solaire C15 Serum",
+    avatar: "/images/avatars/a3.jpg",
+  },
+  {
+    quote:
+      "I bought The Complete Ritual as a gift and ended up ordering one for myself. Every detail is considered.",
+    author: "Charlotte E.",
+    detail: "Edinburgh · The Complete Ritual",
+    avatar: "/images/avatars/a4.jpg",
+  },
+  {
+    quote:
+      "Élixir d'Or smells like a garden in Grasse at dusk. My dry skin drinks it, and it glows by morning.",
+    author: "Margaux B.",
+    detail: "Bordeaux · Élixir d’Or Facial Oil",
+    avatar: "/images/avatars/a5.jpg",
+  },
+];

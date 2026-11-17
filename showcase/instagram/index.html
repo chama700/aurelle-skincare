@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>AURELLE — Instagram showcase</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Open+Sans:wght@400;500&display=block" rel="stylesheet" />
+<script src="../reel/data.js"></script>
+<style>
+  html, body { margin: 0; width: 1080px; height: 1350px; overflow: hidden; }
+  * { box-sizing: border-box; }
+  #post { position: relative; width: 1080px; height: 1350px; overflow: hidden; font-family: Montserrat, sans-serif; color: #2a201a; -webkit-font-smoothing: antialiased;
+    background: radial-gradient(90% 70% at 30% 20%, #f7f0e9 0%, #eee2d7 55%, #e5d3c6 100%); }
+  #glow { position: absolute; width: 900px; height: 900px; right: -300px; bottom: -260px; border-radius: 50%; background: radial-gradient(circle, rgba(240, 196, 178, 0.5), rgba(240, 196, 178, 0) 65%); }
+  #grain { position: absolute; inset: 0; background: url(../reel/assets/grain.png); opacity: 0.045; mix-blend-mode: overlay; }
+
+  /* Instagram-inspired header */
+  header { position: absolute; left: 56px; right: 56px; top: 44px; display: flex; align-items: center; gap: 18px; }
+  .avatar { width: 70px; height: 70px; border-radius: 50%; padding: 3px; background: conic-gradient(from 210deg, #c9ad84, #e8c3b3, #a88a5f, #c9ad84); }
+  .avatar span { display: flex; width: 100%; height: 100%; border-radius: 50%; align-items: center; justify-content: center; background: #f6f1e9; border: 3px solid #f1e8df; font-size: 26px; font-weight: 300; letter-spacing: .02em; }
+  .who { flex: 1; }
+  .who b { display: block; font-size: 21px; font-weight: 600; letter-spacing: .01em; }
+  .who small { display: block; margin-top: 5px; font-family: "Open Sans", sans-serif; font-size: 16px; color: #7a6c61; }
+  .follow { height: 44px; padding: 0 26px; border-radius: 22px; background: #2a201a; color: #f6efe8; display: flex; align-items: center; font-size: 14px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; }
+  .more { width: 44px; display: flex; justify-content: center; gap: 4px; }
+  .more i { width: 5px; height: 5px; border-radius: 50%; background: #2a201a; display: block; }
+  .rule { position: absolute; left: 56px; right: 56px; top: 142px; height: 1px; background: rgba(42, 32, 26, .12); }
+
+  /* Shots */
+  .shot { position: absolute; top: 176px; width: 466px; height: 1032px; border-radius: 18px; overflow: hidden; background: #f3ece4;
+    box-shadow: 0 0 0 1px rgba(42, 32, 26, .07), 0 50px 80px -40px rgba(74, 44, 30, .45), 0 18px 36px -20px rgba(74, 44, 30, .3); }
+  .shot .stack { position: absolute; left: 0; top: 0; width: 100%; }
+  .shot img { display: block; width: 100%; }
+  #s1 { left: 56px; }
+  #s2 { right: 56px; }
+  .label { position: absolute; top: 1228px; font-size: 14px; font-weight: 600; letter-spacing: .26em; text-transform: uppercase; color: #7a6c61; }
+  .label em { font-style: normal; color: #a88a5f; margin-right: 10px; }
+  footer { position: absolute; left: 56px; right: 56px; bottom: 44px; display: flex; justify-content: space-between; align-items: baseline; }
+  footer .brand { font-size: 22px; font-weight: 300; letter-spacing: .5em; }
+  footer .tag { font-size: 14px; font-weight: 600; letter-spacing: .26em; text-transform: uppercase; color: #4a3b31; }
+</style>
+</head>
+<body>
+<div id="post">
+  <div id="glow"></div>
+  <header>
+    <div class="avatar"><span>A</span></div>
+    <div class="who"><b>aurelle.skin</b><small>Skincare e-commerce · Website case study</small></div>
+    <div class="follow">Follow</div>
+    <div class="more"><i></i><i></i><i></i></div>
+  </header>
+  <div class="rule"></div>
+
+  <div class="shot" id="s1"><div class="stack"></div></div>
+  <div class="shot" id="s2"><div class="stack"></div></div>
+  <div class="label" style="left:56px"><em>01</em>Home · above the fold</div>
+  <div class="label" style="left:558px"><em>02</em>Rituals · campaigns · new in</div>
+
+  <footer>
+    <span class="brand">AURELLE</span>
+    <span class="tag">Desktop · Mobile · 4 themes</span>
+  </footer>
+  <div id="grain"></div>
+</div>
+<script>
+  // Crop windows into the stitched desktop homepage (CSS px of the live page)
+  const CROPS = { s1: 0, s2: Number(new URLSearchParams(location.search).get("from") || 3240) };
+  const m = window.CAPTURES["desktop-home"];
+  const W = 466, k = W / (m.width / m.scale);
+  for (const [id, from] of Object.entries(CROPS)) {
+    const stack = document.querySelector(`#${id} .stack`);
+    for (const p of m.parts) {
+      const img = document.createElement("img");
+      img.src = `../captures/desktop-home/${p.src}`;
+      img.style.height = `${(p.height * W) / m.width}px`;
+      stack.appendChild(img);
+    }
+    stack.style.transform = `translateY(${-from * k}px)`;
+  }
+  window.READY = Promise.all([document.fonts.ready, ...[...document.images].map((i) => (i.complete ? 0 : new Promise((r) => (i.onload = i.onerror = r))))]);
+</script>
+</body>
+</html>

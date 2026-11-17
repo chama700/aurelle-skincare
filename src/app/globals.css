@@ -1,0 +1,316 @@
+@import "tailwindcss";
+
+/* ──────────────────────────────────────────────────────────────
+   AURELLE — design tokens
+   Warm ivory, sand, champagne, muted olive and deep brown.
+   ────────────────────────────────────────────────────────────── */
+@theme {
+  --color-ivory: #f6f1e9;
+  --color-porcelain: #fbf8f3;
+  --color-sand: #ece3d6;
+  --color-linen: #e4d8c7;
+  --color-champagne: #c9ad84;
+  --color-champagne-deep: #a88a5f;
+  --color-olive: #6b6a4b;
+  --color-olive-soft: #a3a184;
+  --color-ink: #2a201a;
+  --color-umber: #4a3b31;
+  --color-taupe: #7a6c61;
+  --color-mist: #b9ada1;
+  --color-line: rgb(42 32 26 / 0.12);
+  --color-line-strong: rgb(42 32 26 / 0.24);
+  --color-error: #9a3b2a;
+  --color-success: #4f5a39;
+
+  /* Montserrat for headings + UI, Open Sans for running text (as on yves-rocher.ma) */
+  --font-serif: var(--font-montserrat), "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-opensans), "Open Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-ui: var(--font-montserrat), "Montserrat", ui-sans-serif, system-ui, sans-serif;
+
+  --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-silk: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --breakpoint-3xl: 1800px;
+}
+
+:root {
+  --header-h: 76px;
+  /* header + announcement bar; drops to 0 while the header is hidden on scroll */
+  --sticky-top: calc(var(--header-h) + 36px);
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  color-scheme: light;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background: var(--color-ivory);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 0.9375rem;
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* No italics anywhere — emphasis is carried by colour, not slant */
+em,
+i,
+cite,
+address,
+dfn,
+var,
+q {
+  font-style: normal;
+}
+
+::selection {
+  background: var(--color-champagne);
+  color: var(--color-ink);
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/* Focus — visible, on-brand */
+:focus-visible {
+  outline: 1px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+/* ──────────────────────────────────────────────────────────────
+   Utilities
+   ────────────────────────────────────────────────────────────── */
+@utility container-luxe {
+  width: 100%;
+  max-width: 1600px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+@utility eyebrow {
+  font-family: var(--font-ui);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* Prices, counts and SKUs — lining, tabular figures */
+@utility price {
+  font-family: var(--font-ui);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+  letter-spacing: 0;
+}
+
+/* Small attribute labels on cards and specs */
+@utility meta {
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+@utility display {
+  font-family: var(--font-serif);
+  font-weight: 300;
+  letter-spacing: -0.015em;
+  line-height: 0.95;
+}
+
+@utility text-balance {
+  text-wrap: balance;
+}
+
+@utility text-pretty {
+  text-wrap: pretty;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility link-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 100% 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.6s var(--ease-luxe);
+  &:hover,
+  &:focus-visible {
+    background-size: 100% 1px;
+    background-position: 0% 100%;
+  }
+}
+
+@utility link-underline-static {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 100% 1px;
+  background-position: 0% 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.6s var(--ease-luxe);
+  &:hover,
+  &:focus-visible {
+    background-size: 0% 1px;
+    background-position: 100% 100%;
+  }
+}
+
+/* Paper grain — very subtle, used on large ivory surfaces */
+@utility grain {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.05;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+}
+
+/* Editorial image treatment — harmonises stock photography with the palette */
+@utility tone-warm {
+  filter: saturate(0.82) sepia(0.08) contrast(0.98);
+}
+
+/* Form fields */
+@utility field {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--color-line-strong);
+  padding: 1.35rem 0 0.55rem;
+  font-size: 0.95rem;
+  color: var(--color-ink);
+  border-radius: 0;
+  transition: border-color 0.3s var(--ease-luxe);
+  &:focus {
+    outline: none;
+    border-bottom-color: var(--color-ink);
+  }
+  &[aria-invalid="true"] {
+    border-bottom-color: var(--color-error);
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────
+   Loader — hidden instantly for returning visitors in this session
+   ────────────────────────────────────────────────────────────── */
+html[data-intro="seen"] [data-loader] {
+  display: none;
+}
+
+@keyframes marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  animation: marquee 48s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+:root[data-header="hidden"] {
+  --sticky-top: 0px;
+}
+
+/* ──────────────────────────────────────────────────────────────
+   Theme candidates — same token names, different palette
+   ────────────────────────────────────────────────────────────── */
+:root[data-theme="sauge"] {
+  --color-ivory: #eef0e7;
+  --color-porcelain: #f7f8f2;
+  --color-sand: #e2e6d7;
+  --color-linen: #d4dac5;
+  --color-champagne: #b0975c;
+  --color-champagne-deep: #8a7340;
+  --color-olive: #4f6146;
+  --color-olive-soft: #94a184;
+  --color-ink: #1d2a22;
+  --color-umber: #34473b;
+  --color-taupe: #636e5f;
+  --color-mist: #a9b19c;
+  --color-line: rgb(29 42 34 / 0.12);
+  --color-line-strong: rgb(29 42 34 / 0.24);
+  --color-success: #3f5a37;
+}
+:root[data-theme="sauge"] .tone-warm {
+  filter: saturate(0.7) hue-rotate(-8deg) contrast(0.98);
+}
+
+:root[data-theme="rose"] {
+  --color-ivory: #f6ece8;
+  --color-porcelain: #fbf6f3;
+  --color-sand: #efdfd8;
+  --color-linen: #e6cfc6;
+  --color-champagne: #c48f80;
+  --color-champagne-deep: #9c6253;
+  --color-olive: #7a5148;
+  --color-olive-soft: #b8968c;
+  --color-ink: #2e1a1c;
+  --color-umber: #4f2f31;
+  --color-taupe: #82655f;
+  --color-mist: #c4aaa3;
+  --color-line: rgb(46 26 28 / 0.12);
+  --color-line-strong: rgb(46 26 28 / 0.24);
+}
+:root[data-theme="rose"] .tone-warm {
+  filter: saturate(0.78) sepia(0.06) hue-rotate(-6deg) contrast(0.98);
+}
+
+:root[data-theme="mineral"] {
+  --color-ivory: #f1f0ec;
+  --color-porcelain: #fafaf8;
+  --color-sand: #e5e3de;
+  --color-linen: #d6d3cc;
+  --color-champagne: #9c7b4f;
+  --color-champagne-deep: #7d6038;
+  --color-olive: #575a52;
+  --color-olive-soft: #a2a39b;
+  --color-ink: #121212;
+  --color-umber: #2e2d2b;
+  --color-taupe: #696764;
+  --color-mist: #b3b0aa;
+  --color-line: rgb(18 18 18 / 0.12);
+  --color-line-strong: rgb(18 18 18 / 0.24);
+  --color-success: #3f5240;
+}
+:root[data-theme="mineral"] .tone-warm {
+  filter: saturate(0.55) contrast(1.02);
+}

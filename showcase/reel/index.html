@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>AURELLE — Showcase reel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Open+Sans:wght@400;500&display=block" rel="stylesheet" />
+<!-- data.js is written by scripts/render-reel.mjs (capture manifests + measured layout) -->
+<script src="data.js"></script>
+<style>
+  :root {
+    --ivory: #f3ece4;
+    --ink: #2a201a;
+    --umber: #4a3b31;
+    --taupe: #7a6c61;
+    --champagne: #b8976a;
+  }
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--ivory); }
+  * { box-sizing: border-box; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: Montserrat, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .abs { position: absolute; }
+
+  /* Background */
+  #bg { position: absolute; inset: 0; background: radial-gradient(120% 80% at 50% 28%, #f8f2ec 0%, #efe3d9 55%, #e6d5c9 100%); }
+  #bgImg { position: absolute; left: -20%; top: -6%; width: 140%; height: 82%; background: url(assets/bg-blur.jpg) center/cover; opacity: 0; mix-blend-mode: multiply; -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent 100%); mask-image: linear-gradient(to bottom, #000 35%, transparent 100%); }
+  .tint { position: absolute; inset: 0; opacity: 0; }
+  #vignette { position: absolute; inset: 0; background: radial-gradient(90% 70% at 50% 50%, transparent 55%, rgba(74, 52, 40, 0.18) 100%); }
+  #light { position: absolute; width: 1400px; height: 1400px; left: -160px; top: 120px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 246, 238, 0.85) 0%, rgba(255, 246, 238, 0) 62%); }
+  #grain { position: absolute; inset: -40px; background: url(assets/grain.png); opacity: 0.055; mix-blend-mode: overlay; pointer-events: none; }
+
+  /* Header marks */
+  #mark { position: absolute; left: 0; right: 0; top: 0; text-align: center; font-weight: 300; white-space: nowrap; }
+  #mark span { display: inline-block; }
+  #topbar { position: absolute; left: 72px; right: 72px; top: 96px; display: flex; justify-content: space-between; font-size: 17px; font-weight: 600; letter-spacing: 0.32em; text-transform: uppercase; color: var(--taupe); }
+  #intro-sub { position: absolute; left: 0; right: 0; text-align: center; font-size: 22px; font-weight: 500; letter-spacing: 0.34em; text-transform: uppercase; color: var(--umber); }
+
+  /* Captions */
+  .cap { position: absolute; left: 72px; right: 72px; top: 214px; }
+  .cap .eyebrow { font-size: 18px; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; color: var(--champagne); display: flex; align-items: center; gap: 16px; }
+  .cap .eyebrow i { display: block; height: 1px; width: 56px; background: currentColor; transform-origin: left; }
+  .cap .title { margin-top: 22px; font-size: 68px; line-height: 1.04; font-weight: 300; letter-spacing: -0.02em; }
+  .cap .body { margin-top: 22px; font-family: "Open Sans", sans-serif; font-size: 25px; line-height: 1.45; color: var(--umber); max-width: 860px; }
+  .line { overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+  .line > span { display: inline-block; will-change: transform; }
+
+  /* Devices */
+  #world { position: absolute; inset: 0; perspective: 2600px; perspective-origin: 50% 52%; }
+  #browser { position: absolute; left: 40px; top: 672px; width: 1000px; height: 677px; border-radius: 16px; background: #fbf8f4; transform-origin: 50% 50%;
+    box-shadow: 0 1px 0 rgba(255,255,255,.7) inset, 0 70px 120px -40px rgba(70, 42, 28, 0.45), 0 24px 50px -24px rgba(70, 42, 28, 0.35), 0 0 0 1px rgba(42, 32, 26, 0.07); }
+  #browser .chrome { position: absolute; left: 0; right: 0; top: 0; height: 52px; display: flex; align-items: center; padding: 0 20px; border-bottom: 1px solid rgba(42,32,26,.08); border-radius: 16px 16px 0 0; background: linear-gradient(#fdfbf8, #f6f1ea); }
+  .dots { display: flex; gap: 8px; }
+  .dots i { width: 12px; height: 12px; border-radius: 50%; background: #e2d6ca; display: block; }
+  .dots i:nth-child(1) { background: #e6a596; } .dots i:nth-child(2) { background: #e9cf93; } .dots i:nth-child(3) { background: #b8c9a2; }
+  .url { position: absolute; left: 50%; top: 11px; transform: translateX(-50%); height: 30px; min-width: 420px; padding: 0 18px; border-radius: 15px; background: rgba(42,32,26,.055); display: flex; align-items: center; justify-content: center; gap: 9px; font-size: 14.5px; color: var(--umber); letter-spacing: .01em; }
+  .url svg { opacity: .55; }
+  .url b { font-weight: 500; color: var(--ink); }
+  #bview { position: absolute; left: 0; top: 52px; width: 1000px; height: 625px; overflow: hidden; border-radius: 0 0 16px 16px; background: #f3ece4; }
+  .layer { position: absolute; inset: 0; overflow: hidden; display: none; }
+  .scroller { position: absolute; left: 0; top: 0; width: 100%; will-change: transform; }
+  .scroller img, .layer > img { display: block; width: 100%; }
+  #cursor { position: absolute; left: 0; top: 0; width: 30px; height: 30px; display: none; z-index: 20; filter: drop-shadow(0 3px 5px rgba(0,0,0,.28)); }
+  #ripple { position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; border: 2px solid rgba(255,255,255,.95); box-shadow: 0 0 0 1px rgba(42,32,26,.25); display: none; z-index: 19; }
+  #wipe { position: absolute; inset: 0; display: none; z-index: 15; pointer-events: none; }
+
+  #phone { position: absolute; width: 400px; height: 878px; left: 340px; top: 571px; border-radius: 66px; background: linear-gradient(145deg, #3b3532, #1c1816 40%, #2c2623); padding: 14px; transform-origin: 50% 50%;
+    box-shadow: 0 0 0 1.5px #5b524c inset, 0 0 0 4px #141110 inset, 0 80px 120px -40px rgba(60, 36, 24, 0.55), 0 30px 60px -30px rgba(60,36,24,.45); }
+  #phone::before, #phone::after { content: ""; position: absolute; width: 4px; border-radius: 2px; background: #2a2421; }
+  #phone::before { left: -4px; top: 190px; height: 74px; }
+  #phone::after { right: -4px; top: 230px; height: 110px; }
+  #pscreen { position: relative; width: 372px; height: 850px; border-radius: 53px; overflow: hidden; background: #2a201a; }
+  #status { position: absolute; left: 0; right: 0; top: 0; height: 46px; background: #2a201a; color: #f6efe8; display: flex; align-items: center; justify-content: space-between; padding: 6px 32px 0 40px; font: 600 16px/1 -apple-system, "SF Pro Text", Montserrat, sans-serif; z-index: 5; }
+  #island { position: absolute; left: 50%; top: 11px; width: 112px; height: 32px; margin-left: -56px; border-radius: 16px; background: #050505; z-index: 6; }
+  #pview { position: absolute; left: 0; top: 46px; width: 372px; height: 804px; overflow: hidden; background: #f3ece4; }
+  #homebar { position: absolute; left: 50%; bottom: 8px; width: 130px; height: 5px; margin-left: -65px; border-radius: 3px; background: rgba(42,32,26,.55); z-index: 6; }
+
+  /* Feature tags under the browser */
+  .tags { position: absolute; left: 60px; right: 60px; top: 1418px; display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+  .tag { display: inline-flex; align-items: center; gap: 12px; height: 54px; padding: 0 24px 0 20px; border-radius: 27px; border: 1px solid rgba(42,32,26,.15); background: rgba(255,255,255,.4); font-size: 18px; font-weight: 500; color: #4a3b31; }
+  .tag i { width: 8px; height: 8px; border-radius: 50%; background: #b8976a; display: block; }
+  /* Theme bar */
+  #themebar { position: absolute; left: 0; right: 0; top: 1410px; display: flex; flex-direction: column; align-items: center; gap: 26px; opacity: 0; }
+  #chips { display: flex; gap: 12px; }
+  .chip { display: flex; align-items: center; gap: 12px; height: 58px; padding: 0 24px 0 14px; border-radius: 29px; border: 1px solid rgba(42,32,26,.16); background: rgba(255,255,255,.35); font-size: 18px; font-weight: 500; color: var(--umber); }
+  .chip .sw { display: flex; }
+  .chip .sw i { width: 22px; height: 22px; border-radius: 50%; margin-left: -6px; border: 1.5px solid rgba(255,255,255,.9); display: block; }
+  .chip .sw i:first-child { margin-left: 0; }
+  #themenote { font-family: "Open Sans", sans-serif; font-size: 22px; color: var(--taupe); }
+
+  /* Progress */
+  #progress { position: absolute; left: 72px; right: 72px; bottom: 96px; }
+  #progress .row { display: flex; justify-content: space-between; font-size: 15px; font-weight: 600; letter-spacing: .28em; text-transform: uppercase; color: var(--taupe); }
+  #progress .track { margin-top: 18px; height: 2px; background: rgba(42,32,26,.12); position: relative; }
+  #progress .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink); transform-origin: left; }
+  #progress .ticks { position: absolute; inset: 0; }
+  #progress .ticks i { position: absolute; top: -3px; width: 2px; height: 8px; background: rgba(42,32,26,.25); }
+
+  /* Outro */
+  #outro { position: absolute; left: 0; right: 0; top: 190px; text-align: center; opacity: 0; }
+  #outro .k { font-size: 18px; font-weight: 600; letter-spacing: .32em; text-transform: uppercase; color: var(--champagne); }
+  #outro .t { margin-top: 26px; font-size: 76px; line-height: 1.04; font-weight: 300; letter-spacing: -0.02em; }
+  #outro .b { margin-top: 26px; font-size: 19px; font-weight: 600; letter-spacing: .3em; text-transform: uppercase; color: var(--umber); }
+  #fade { position: absolute; inset: 0; background: #f3ece4; opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg">
+    <div id="bgImg"></div>
+    <div class="tint" id="tint-sauge" style="background:#e3e8d9"></div>
+    <div class="tint" id="tint-rose" style="background:#f1dcd4"></div>
+    <div class="tint" id="tint-mineral" style="background:#e4e2dd"></div>
+    <div id="light"></div>
+    <div id="vignette"></div>
+  </div>
+
+  <div id="topbar"><span>Aurelle</span><span id="topright">Website showcase</span></div>
+  <div id="mark"></div>
+  <div id="intro-sub">Luxury skincare · E-commerce</div>
+  <div id="captions"></div>
+  <div id="tagwrap"></div>
+
+  <div id="world">
+    <div id="browser">
+      <div class="chrome">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div class="url">
+          <svg width="12" height="14" viewBox="0 0 12 14" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="6" width="9" height="7" rx="1.5"/><path d="M3.5 6V4.2a2.5 2.5 0 015 0V6"/></svg>
+          <span id="urltext"></span>
+        </div>
+      </div>
+      <div id="bview">
+        <svg id="wipe" viewBox="0 0 1000 625" preserveAspectRatio="none"><line id="wipeline" x1="0" y1="0" x2="0" y2="625" stroke="#c9ad84" stroke-width="3"/></svg>
+        <div id="ripple"></div>
+        <svg id="cursor" viewBox="0 0 30 30"><path d="M6 3 L6 24 L11.2 19.3 L14.6 27 L18.4 25.4 L15 17.8 L22 17.8 Z" fill="#fff" stroke="#1b1512" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+
+    <div id="phone">
+      <div id="pscreen">
+        <div id="status"><span>9:41</span>
+          <span style="display:flex;gap:7px;align-items:center">
+            <svg width="19" height="12" viewBox="0 0 19 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+            <svg width="17" height="12" viewBox="0 0 17 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 4.2a10 10 0 0114 0M4.2 7a6 6 0 018.6 0"/><circle cx="8.5" cy="10" r="1.2" fill="currentColor" stroke="none"/></svg>
+            <svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x="0.7" y="0.7" width="22" height="11.6" rx="3.4" stroke="currentColor" stroke-opacity=".45"/><rect x="2.5" y="2.5" width="17" height="8" rx="2" fill="currentColor"/><path d="M24.6 4.5v4a2 2 0 000-4z" fill="currentColor" fill-opacity=".45"/></svg>
+          </span>
+        </div>
+        <div id="island"></div>
+        <div id="pview"></div>
+        <div id="homebar"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="themebar">
+    <div id="chips"></div>
+    <div id="themenote">The same storefront, re-skinned through its design tokens</div>
+  </div>
+
+  <div id="outro">
+    <div class="k">Premium skincare e-commerce</div>
+    <div class="t"><div class="line"><span>Designed to be</span></div><div class="line"><span>desired.</span></div></div>
+    <div class="b">Desktop · Mobile · 4 themes · Checkout</div>
+  </div>
+
+  <div id="progress">
+    <div class="row"><span id="plabel">Desktop</span><span id="pcount">01 / 12</span></div>
+    <div class="track"><div class="ticks"></div><div class="fill"></div></div>
+  </div>
+  <div id="grain"></div>
+  <div id="fade"></div>
+</div>
+
+<script>
+const DOMAIN = "aurelle.skin";
+const DURATION = 45;
+window.DURATION = DURATION;
+const C = window.CAPTURES || {};
+const L = window.LAYOUT || {};
+
+/* ── math ───────────────────────────────────────────────── */
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, p) => a + (b - a) * p;
+const E = {
+  lin: (p) => p,
+  io: (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2),
+  io5: (p) => (p < 0.5 ? 16 * p ** 5 : 1 - Math.pow(-2 * p + 2, 5) / 2),
+  out: (p) => 1 - Math.pow(1 - p, 4),
+  expo: (p) => (p === 1 ? 1 : 1 - Math.pow(2, -10 * p)),
+  in: (p) => p * p * p,
+};
+const seg = (t, a, b, e = "io") => E[e](clamp((t - a) / (b - a)));
+/** keyframes: [[time, value, ease?], ...] — value may be a number */
+function kf(t, keys) {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) {
+    const [t1, v1, e = "io"] = keys[i];
+    const [t0, v0] = keys[i - 1];
+    if (t <= t1) return lerp(v0, v1, E[e]((t - t0) / (t1 - t0 || 1)));
+  }
+  return keys[keys.length - 1][1];
+}
+const $ = (s) => document.querySelector(s);
+const el = (tag, cls, parent, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; parent && parent.appendChild(n); return n; };
+
+/* ── scenes ─────────────────────────────────────────────── */
+const BW = 1000, BH = 625, BK = 1000 / 1440;     // browser viewport, css→px
+const PW = 372, PH = 804, PK = 372 / 390;       // phone viewport
+const scenes = {};
+function pageScene(id, host, capture, width) {
+  const m = C[capture];
+  const layer = el("div", "layer", host);
+  const sc = el("div", "scroller", layer);
+  for (const part of m.parts) {
+    const img = el("img", null, sc);
+    img.src = `../captures/${capture}/${part.src}`;
+    img.style.height = `${(part.height * width) / m.width}px`;
+  }
+  scenes[id] = { layer, sc, k: width / (m.width / m.scale) };
+}
+function imgScene(id, host, src) {
+  const layer = el("div", "layer", host);
+  const img = el("img", null, layer);
+  img.src = `../captures/${src}`;
+  scenes[id] = { layer, img };
+}
+const bview = $("#bview"), pview = $("#pview");
+pageScene("home", bview, "desktop-home", BW);
+imgScene("mega", bview, "desktop/home-megamenu.png");
+pageScene("shop", bview, "desktop-shop", BW);
+imgScene("shopF", bview, "desktop/shop-filtered.png");
+pageScene("pdp", bview, "desktop-pdp", BW);
+imgScene("cart", bview, "desktop/cart-drawer.png");
+imgScene("checkout", bview, "desktop/checkout.png");
+const THEMES = [
+  { id: "ivoire", name: "Ivoire", sw: ["#f6f1e9", "#c9ad84", "#2a201a"] },
+  { id: "sauge", name: "Sauge", sw: ["#eef0e7", "#b0975c", "#1d2a22"] },
+  { id: "rose", name: "Rose Argile", sw: ["#f6ece8", "#c48f80", "#2e1a1c"] },
+  { id: "mineral", name: "Minéral", sw: ["#f1f0ec", "#9c7b4f", "#121212"] },
+];
+for (const th of THEMES) imgScene("th-" + th.id, bview, `themes/${th.id}-pdp.png`);
+// 2×2 theme grid
+{
+  const layer = el("div", "layer", bview);
+  layer.style.background = "#efe6dd";
+  scenes.grid = { layer, cells: THEMES.map((th) => { const i = el("img", null, layer); i.src = `../captures/themes/${th.id}-shop.png`; Object.assign(i.style, { position: "absolute", width: "auto", borderRadius: "6px", boxShadow: "0 12px 26px -14px rgba(60,36,24,.5)" }); return i; }) };
+}
+pageScene("m-home", pview, "mobile-home", PW);
+imgScene("m-menu", pview, "mobile/menu.png");
+pageScene("m-shop", pview, "mobile-shop", PW);
+imgScene("m-filters", pview, "mobile/filters.png");
+pageScene("m-pdp", pview, "mobile-pdp", PW);
+imgScene("m-cart", pview, "mobile/cart-drawer.png");
+// keep wipe/cursor above layers
+bview.appendChild($("#wipe")); bview.appendChild($("#ripple")); bview.appendChild($("#cursor"));
+
+function show(id, opacity, scroll = 0, extra = {}) {
+  const s = scenes[id];
+  if (opacity <= 0.001) { s.layer.style.display = "none"; return; }
+  s.layer.style.display = "block";
+  s.layer.style.opacity = opacity;
+  s.layer.style.zIndex = extra.z || 1;
+  s.layer.style.transform = extra.y || extra.x ? `translate(${extra.x || 0}px, ${extra.y || 0}px)` : "";
+  s.layer.style.clipPath = extra.clip || "";
+  if (s.sc) s.sc.style.transform = `translate3d(0, ${-scroll * s.k}px, 0)`;
+}
+
+/* ── wordmark ───────────────────────────────────────────── */
+const mark = $("#mark");
+const letters = "AURELLE".split("").map((ch) => el("span", null, mark, ch));
+
+/* ── captions ───────────────────────────────────────────── */
+const CAPS = [
+  [3.6, 6.4, "01 — Homepage", "A campaign-grade\nfirst impression", "Full-bleed beauty photography, a floating product card and live ratings."],
+  [6.4, 9.4, "02 — Navigation", "Editorial\nmega-menu", "Categories with live counts, concerns, skin types and the running campaign."],
+  [9.4, 12.2, "03 — Discovery", "Shop by\nskin goal", "Concern-led entry points with real product counts."],
+  [12.2, 14.9, "04 — Merchandising", "Best sellers &\nthe everyday ritual", "Tabbed collections, ratings and offer pricing in every card."],
+  [14.9, 16.9, "05 — Promotions", "Campaigns with\nhonest countdowns", "Seasonal offers, bundles and codes from one config file."],
+  [16.9, 19.8, "06 — Personalisation", "A routine builder\nthat prices itself", "Skin type × concern × moment, then newsletter and footer."],
+  [19.8, 23.0, "07 — Product listing", "Filters, sorting\n& quick view", "Multi-select facets synced to the URL, with live counts."],
+  [23.0, 25.7, "08 — Product page", "Every detail,\nbeautifully told", "Gallery, variants, campaign pricing, stock and ingredients."],
+  [25.7, 28.4, "09 — Bag & checkout", "Savings, shipping\nand a calm checkout", "Automatic promotions, free-shipping meter, validated demo checkout."],
+  [28.4, 34.0, "10 — Theme system", "One brand,\nfour identities", "Ivoire · Sauge · Rose Argile · Minéral — swapped live through tokens."],
+  [34.0, 38.4, "11 — Mobile", "Built for the\nthumb, not shrunk", "The real responsive build: menu, collections and product pages."],
+  [38.4, 42.4, "12 — Mobile commerce", "From filter\nto bag in seconds", "Bottom-sheet filters, sticky add-to-bag and a mobile cart."],
+];
+const capEls = CAPS.map(([, , eyebrow, title, body]) => {
+  const c = el("div", "cap", $("#captions"));
+  const e = el("div", "eyebrow", c); el("i", null, e); el("span", null, e, eyebrow);
+  const ti = el("div", "title", c);
+  const lines = title.split("\n").map((ln) => el("span", null, el("div", "line", ti), ln));
+  const b = el("div", "body", c);
+  const bl = el("span", null, el("div", "line", b), body);
+  return { c, e, rule: e.firstChild, eyeText: e.lastChild, lines, bl };
+});
+
+
+const TAGS = [
+  ["Full-bleed hero", "Floating product card", "Live rating"],
+  ["Live category counts", "Campaign card", "Hover intent"],
+  ["Bento grid", "Concern filters", "Category pills"],
+  ["Tabbed best sellers", "Offer pricing", "4-step ritual"],
+  ["Live countdown", "Auto-applied offers", "Mix & match"],
+  ["Routine builder", "Bundle pricing", "Newsletter"],
+  ["Multi-select facets", "URL-synced", "6 sort orders"],
+  ["Zoom gallery", "Variants & stock", "Campaign timer"],
+  ["Free-shipping meter", "Promo codes", "Demo checkout"],
+];
+const tagEls = TAGS.map((list) => {
+  const w = el("div", "tags", $("#tagwrap"));
+  return list.map((txt) => { const g = el("div", "tag", w); el("i", null, g); el("span", null, g, txt); return g; });
+});
+
+/* ── theme chips & progress ticks ───────────────────────── */
+const chips = THEMES.map((th) => {
+  const ch = el("div", "chip", $("#chips"));
+  const sw = el("span", "sw", ch);
+  th.sw.forEach((c) => (el("i", null, sw).style.background = c));
+  el("span", null, ch, th.name);
+  return ch;
+});
+const ticks = $("#progress .ticks");
+CAPS.forEach(([a]) => (el("i", null, ticks).style.left = `${((a - 3.6) / (42.4 - 3.6)) * 100}%`));
+
+/* ── layout data (measured from the live site) ──────────── */
+const dHome = L["desktop/"]?.sections || {};
+const sec = (map, prefix, fallback) => { const k = Object.keys(map).find((s) => s.startsWith(prefix)); return k ? map[k].y : fallback; };
+const H = {
+  goals: sec(dHome, "What does", 1173) - 120,
+  best: sec(dHome, "Most loved", 2255) - 110,
+  steps: sec(dHome, "Four steps", 3304) - 130,
+  promo: sec(dHome, "La Saison", 4320) - 170,
+  routine: sec(dHome, "Your ritual", 7438) - 100,
+  diary: sec(dHome, "Moments", 9271) - 110,
+  end: (L["desktop/"]?.height || 11587) - 900,
+};
+const add = L["desktop/products/solaire-c15-serum"]?.named?.addToBag || { x: 1010, y: 1151, w: 374, h: 52 };
+const nav = L["desktop/"]?.named?.navShop || { x: 56, y: 63, w: 40, h: 22 };
+const mHome = L["mobile/"]?.sections || {};
+const MH = { goals: sec(mHome, "What does", 1077) - 90, best: sec(mHome, "Most loved", 2441) - 80 };
+
+/* ── render ─────────────────────────────────────────────── */
+function render(t) {
+  // Background
+  $("#bgImg").style.opacity = kf(t, [[0, 0], [1.2, 0.28], [34, 0.28], [36, 0.16], [45, 0.2]]);
+  $("#bgImg").style.transform = `translate(${Math.sin(t * 0.15) * 30}px, ${t * 2}px) scale(${1 + t * 0.004})`;
+  $("#light").style.transform = `translate(${Math.sin(t * 0.22) * 120}px, ${Math.cos(t * 0.17) * 80}px)`;
+  $("#grain").style.transform = `translate(${(Math.floor(t * 24) * 37) % 40 - 20}px, ${(Math.floor(t * 24) * 53) % 40 - 20}px)`;
+  const thW = [seg(t, 29.6, 30.4), seg(t, 31.0, 31.8), seg(t, 32.4, 33.2)];
+  const thOut = 1 - seg(t, 33.6, 34.6);
+  $("#tint-sauge").style.opacity = (thW[0] - thW[1]) * 0.6 * thOut;
+  $("#tint-rose").style.opacity = (thW[1] - thW[2]) * 0.6 * thOut;
+  $("#tint-mineral").style.opacity = thW[2] * 0.6 * thOut;
+
+  // Wordmark: big intro → small header
+  const mIn = (i) => seg(t, 0.35 + i * 0.09, 1.25 + i * 0.09, "out");
+  const toTop = seg(t, 2.2, 3.0, "io");
+  const outroBig = seg(t, 42.6, 43.6, "io5");
+  const ls = outroBig > 0 ? 0.42 : lerp(0.3, 0.38, seg(t, 0.2, 2.6, "out"));
+  mark.style.top = `${outroBig > 0 ? 1590 : lerp(800, 700, toTop)}px`;
+  mark.style.fontSize = `${outroBig > 0 ? 92 : 112}px`;
+  mark.style.letterSpacing = `${ls}em`;
+  mark.style.paddingLeft = `${ls}em`;
+  mark.style.opacity = outroBig > 0 ? outroBig : 1 - toTop;
+  mark.style.transform = `scale(${outroBig > 0 ? 1 : lerp(1, 0.9, toTop)})`;
+  letters.forEach((s, i) => {
+    const p = mIn(i);
+    s.style.opacity = outroBig > 0 ? 1 : p;
+    s.style.transform = `translateY(${(1 - p) * 40}px)`;
+  });
+  const sub = $("#intro-sub");
+  sub.style.top = `${lerp(960, 860, toTop)}px`;
+  sub.style.opacity = seg(t, 1.0, 1.7) * (1 - seg(t, 2.2, 2.8));
+  $("#topbar").style.opacity = seg(t, 3.0, 3.8) * (1 - seg(t, 42.4, 43.0));
+  $("#topright").textContent = t < 34 ? "Website showcase · Desktop" : "Website showcase · Mobile";
+
+  // Captions
+  CAPS.forEach(([a, b], i) => {
+    const ce = capEls[i];
+    const pin = seg(t, a, a + 0.75, "expo");
+    const pout = seg(t, b - 0.35, b, "in");
+    const vis = t >= a - 0.01 && t <= b + 0.01;
+    ce.c.style.display = vis ? "block" : "none";
+    if (!vis) return;
+    ce.rule.style.transform = `scaleX(${pin})`;
+    ce.eyeText.style.opacity = pin * (1 - pout);
+    ce.lines.forEach((ln, j) => {
+      const p = seg(t, a + 0.08 + j * 0.08, a + 0.85 + j * 0.08, "expo");
+      ln.style.transform = `translateY(${(1 - p) * 105 - pout * 105}%)`;
+    });
+    const pb = seg(t, a + 0.3, a + 1.0, "expo");
+    ce.bl.style.transform = `translateY(${(1 - pb) * 110 - pout * 110}%)`;
+  });
+
+
+  // Feature tags (desktop chapters)
+  tagEls.forEach((list, i) => {
+    const [a, b] = CAPS[i];
+    const vis = t >= a && t <= b;
+    list[0].parentElement.style.display = vis ? "flex" : "none";
+    if (!vis) return;
+    const out = seg(t, b - 0.35, b, "in");
+    list.forEach((g, j) => {
+      const p = seg(t, a + 0.35 + j * 0.1, a + 1.0 + j * 0.1, "expo");
+      g.style.opacity = p * (1 - out);
+      g.style.transform = `translateY(${(1 - p) * 26}px)`;
+    });
+  });
+
+  // Progress
+  const cur = CAPS.findIndex(([a, b]) => t >= a && t < b);
+  $("#progress").style.opacity = seg(t, 3.4, 4.0) * (1 - seg(t, 42.2, 42.8));
+  $("#progress .fill").style.transform = `scaleX(${clamp((t - 3.6) / (42.4 - 3.6))})`;
+  $("#pcount").textContent = `${String(Math.max(1, cur + 1)).padStart(2, "0")} / 12`;
+  $("#plabel").textContent = t < 34 ? "Desktop · 1440" : "Mobile · 390";
+
+  /* ── Browser transform ── */
+  const b = {
+    x: kf(t, [[0, 0], [34.0, 0], [35.2, -360, "io5"], [42.4, -360], [43.6, 110, "io5"]]),
+    y: kf(t, [[0, 1150], [1.8, 1150], [3.6, 0, "io5"], [34.0, 0], [35.2, -40, "io5"], [42.4, -40], [43.6, 70, "io5"]]),
+    rx: kf(t, [[1.8, 30], [3.6, 7, "io5"], [4.8, 0], [34.0, 0], [35.2, 4], [42.4, 4], [43.6, 2]]),
+    ry: kf(t, [[34.0, 0], [35.2, 26, "io5"], [42.4, 26], [43.6, -12, "io5"]]),
+    s: kf(t, [[1.8, 0.84], [3.6, 0.95, "io5"], [4.8, 1], [34.0, 1], [35.2, 0.7, "io5"], [42.4, 0.7], [43.6, 0.74, "io5"]]),
+    o: kf(t, [[1.8, 0], [2.6, 1], [34.0, 1], [35.2, 0.55], [42.4, 0.55], [43.6, 1]]),
+  };
+  // Camera zooms: [z, focusX, focusY] in viewport px
+  const zooms = [
+    [4.6, 6.2, 1.08, 330, 300],
+    [7.6, 9.0, 1.24, 210, 200],
+    [10.5, 11.9, 1.12, 500, 400],
+    [21.0, 22.8, 1.22, 220, 330],
+    [23.8, 25.5, 1.28, 800, 330],
+    [25.9, 27.3, 1.3, 880, 280],
+  ];
+  let z = 1, fx = 500, fy = 312;
+  for (const [a, e, zz, x, y] of zooms) {
+    const p = seg(t, a - 0.6, a + 0.2, "io") * (1 - seg(t, e - 0.2, e + 0.5, "io"));
+    if (p > 0) { z = 1 + (zz - 1) * p; fx = x; fy = y + 52; }
+  }
+  const w = clamp((z - 1) / 0.38) * 0.55;
+  const dx = fx - 500, dy = fy - 338;
+  const tzx = dx * ((1 - w) - z), tzy = dy * ((1 - w) - z);
+  const browser = $("#browser");
+  browser.style.opacity = b.o;
+  browser.style.transform = `translate(${b.x}px, ${b.y}px) rotateX(${b.rx}deg) rotateY(${b.ry}deg) scale(${b.s}) translate(${tzx}px, ${tzy}px) scale(${z})`;
+  browser.style.zIndex = t > 42.8 ? 2 : 1;
+
+  /* ── Browser scenes ── */
+  const homeScroll = kf(t, [[9.4, 0], [10.6, H.goals], [11.8, H.goals], [12.7, H.best], [13.6, H.best], [14.4, H.steps], [14.9, H.steps], [15.7, H.promo], [16.6, H.promo], [17.5, H.routine], [18.1, H.routine], [18.9, H.diary], [19.3, H.diary], [19.9, H.end]]);
+  const homeO = t < 34.6 ? (t < 19.8 ? 1 : 1 - seg(t, 19.8, 20.5)) : seg(t, 34.6, 35.2);
+  show("home", homeO, t < 34 ? homeScroll : 0);
+  show("mega", seg(t, 7.35, 7.75) * (1 - seg(t, 8.9, 9.4)), 0, { z: 2 });
+  // shop slides up over home
+  const shopIn = seg(t, 19.8, 20.5, "io5");
+  const shopScroll = kf(t, [[20.6, 0], [21.8, 360]]);
+  show("shop", t < 23.6 ? (t < 19.8 ? 0 : 1) : 0, shopScroll, { z: 3, y: (1 - shopIn) * BH });
+  show("shopF", seg(t, 22.0, 22.4) * (t < 23.6 ? 1 : 0), 0, { z: 4 });
+  const pdpIn = seg(t, 23.0, 23.6, "io5");
+  const pdpScroll = kf(t, [[23.9, 0], [24.8, 300]]);
+  show("pdp", t >= 23.0 && t < 26.3 ? 1 : 0, pdpScroll, { z: 5, y: (1 - pdpIn) * BH });
+  show("cart", seg(t, 25.7, 26.1) * (1 - seg(t, 27.3, 27.6)), 0, { z: 6, x: (1 - seg(t, 25.7, 26.2, "out")) * 60 });
+  show("checkout", seg(t, 27.3, 27.6) * (1 - seg(t, 28.3, 28.7)), 0, { z: 7 });
+  // themes
+  const thBase = seg(t, 28.3, 28.7);
+  const wipes = [null, [29.6, 30.4], [31.0, 31.8], [32.4, 33.2]];
+  THEMES.forEach((th, i) => {
+    let o = i === 0 ? thBase : t >= wipes[i][0] ? 1 : 0;
+    let clip = "";
+    if (i > 0) {
+      const p = seg(t, wipes[i][0], wipes[i][1], "io");
+      const s = 220, e = lerp(0, BW + s, p);
+      clip = p < 1 ? `polygon(0 0, ${e}px 0, ${e - s}px 100%, 0 100%)` : "";
+    }
+    show("th-" + th.id, t < 34.0 ? o : 0, 0, { z: 8 + i, clip });
+  });
+  const wipeActive = wipes.slice(1).find(([a, e]) => t > a && t < e);
+  const wipe = $("#wipe");
+  if (wipeActive) {
+    const p = seg(t, wipeActive[0], wipeActive[1], "io"), s = 220, e = lerp(0, BW + s, p);
+    wipe.style.display = "block";
+    const ln = $("#wipeline");
+    ln.setAttribute("x1", e); ln.setAttribute("x2", e - s);
+  } else wipe.style.display = "none";
+  // theme grid
+  const g = seg(t, 33.3, 34.1, "io5");
+  const gOut = seg(t, 34.6, 35.2);
+  const gs = scenes.grid;
+  if (g > 0 && gOut < 1) {
+    show("grid", 1 - gOut, 0, { z: 12 });
+    const cw = (BW - 3 * 18) / 2, ch = cw * (600 / 960);
+    gs.cells.forEach((img, i) => {
+      const col = i % 2, row = Math.floor(i / 2);
+      const tx = 18 + col * (cw + 18), ty = (BH - 2 * ch - 18) / 2 + row * (ch + 18);
+      const full = i === 3; // Minéral grows out of the full frame
+      const p = full ? g : g;
+      const x = full ? lerp(0, tx, p) : tx, y = full ? lerp(0, ty, p) : ty;
+      const ww = full ? lerp(BW, cw, p) : cw;
+      img.style.left = `${x}px`; img.style.top = `${y}px`; img.style.width = `${ww}px`; img.style.height = `${ww * 0.625}px`;
+      img.style.opacity = full ? 1 : seg(t, 33.5 + i * 0.1, 34.0 + i * 0.1);
+      img.style.transform = full ? "" : `scale(${lerp(0.92, 1, seg(t, 33.5 + i * 0.1, 34.1 + i * 0.1, "out"))})`;
+    });
+  } else show("grid", 0);
+
+  // URL bar
+  const url = t < 19.9 ? "" : t < 23.2 ? "/shop" : t < 27.4 ? "/products/solaire-c15-serum" : t < 28.5 ? "/checkout" : t < 34.5 ? "/products/solaire-c15-serum" : "";
+  $("#urltext").innerHTML = `<b>${DOMAIN}</b>${url}`;
+
+  // Cursor
+  const cur1 = [seg(t, 6.5, 6.8), 1 - seg(t, 8.8, 9.1)];
+  const cur2 = [seg(t, 24.5, 24.8), 1 - seg(t, 25.9, 26.2)];
+  const cursor = $("#cursor"), ripple = $("#ripple");
+  let cx = null, cy, co = 0;
+  if (t > 6.4 && t < 9.2) {
+    co = Math.min(...cur1);
+    const p = seg(t, 6.6, 7.4, "io");
+    cx = lerp(620, (nav.x + nav.w / 2) * BK, p); cy = lerp(420, (nav.y + nav.h / 2) * BK, p);
+  } else if (t > 24.4 && t < 26.3) {
+    co = Math.min(...cur2);
+    const p = seg(t, 24.6, 25.4, "io");
+    cx = lerp(520, (add.x + add.w * 0.4) * BK, p); cy = lerp(520, (add.y - 300 + add.h / 2) * BK, p);
+  }
+  if (cx != null) {
+    const press = t > 25.45 && t < 25.6 ? 0.85 : 1;
+    cursor.style.display = "block"; cursor.style.opacity = co;
+    cursor.style.transform = `translate(${cx - 6}px, ${cy - 3}px) scale(${press})`;
+  } else cursor.style.display = "none";
+  const rp = seg(t, 25.45, 26.0, "out");
+  if (rp > 0 && rp < 1) {
+    ripple.style.display = "block";
+    ripple.style.left = `${(add.x + add.w * 0.4) * BK}px`; ripple.style.top = `${(add.y - 300 + add.h / 2) * BK}px`;
+    ripple.style.transform = `scale(${0.4 + rp * 1.4})`; ripple.style.opacity = 1 - rp;
+  } else ripple.style.display = "none";
+
+  /* ── Theme bar ── */
+  $("#themebar").style.opacity = seg(t, 28.6, 29.2) * (1 - seg(t, 33.8, 34.3));
+  $("#themebar").style.transform = `translateY(${(1 - seg(t, 28.6, 29.4, "expo")) * 30}px)`;
+  const activeTheme = t < 30.0 ? 0 : t < 31.4 ? 1 : t < 32.8 ? 2 : 3;
+  chips.forEach((c, i) => {
+    const on = i === activeTheme && t < 33.4;
+    c.style.background = on ? "#2a201a" : "rgba(255,255,255,.35)";
+    c.style.color = on ? "#f6efe8" : "#4a3b31";
+    c.style.borderColor = on ? "#2a201a" : "rgba(42,32,26,.16)";
+  });
+
+  /* ── Phone ── */
+  const ph = {
+    x: kf(t, [[34.0, 900], [35.3, 130, "io5"], [42.4, 130], [43.6, -170, "io5"]]),
+    y: kf(t, [[34.0, 260], [35.3, 0, "io5"], [42.4, 0], [43.6, 90, "io5"]]),
+    ry: kf(t, [[34.0, -32], [35.5, -8, "io5"], [36.5, 0], [42.4, 0], [43.6, 12, "io5"]]),
+    rx: kf(t, [[34.0, 10], [35.5, 0, "io5"]]),
+    s: kf(t, [[34.0, 0.92], [35.5, 1, "io5"], [42.4, 1.0], [43.6, 0.84, "io5"]]),
+  };
+  const phone = $("#phone");
+  phone.style.display = t > 33.9 ? "block" : "none";
+  phone.style.transform = `translate(${ph.x}px, ${ph.y}px) rotateX(${ph.rx}deg) rotateY(${ph.ry}deg) scale(${ph.s})`;
+  phone.style.zIndex = t > 42.8 ? 1 : 2;
+  const mScroll = kf(t, [[35.6, 0], [36.5, MH.goals], [37.0, MH.goals], [37.9, MH.best]]);
+  show("m-home", t < 39.6 ? 1 : 0, mScroll);
+  show("m-menu", seg(t, 38.0, 38.35) * (1 - seg(t, 39.1, 39.4)), 0, { z: 2, x: -(1 - seg(t, 38.0, 38.5, "out")) * 120 });
+  const mShopIn = seg(t, 39.1, 39.6, "io5");
+  show("m-shop", t >= 39.1 && t < 41.0 ? 1 : 0, kf(t, [[39.6, 0], [40.3, 470]]), { z: 3, y: (1 - mShopIn) * PH });
+  show("m-filters", seg(t, 40.3, 40.6) * (1 - seg(t, 41.0, 41.3)), 0, { z: 4, y: (1 - seg(t, 40.3, 40.75, "out")) * 120 });
+  const mPdpIn = seg(t, 41.0, 41.5, "io5");
+  show("m-pdp", t >= 41.0 ? 1 : 0, kf(t, [[41.5, 0], [42.2, 640]]), { z: 5, y: (1 - mPdpIn) * PH });
+  show("m-cart", seg(t, 42.3, 42.6), 0, { z: 6, x: (1 - seg(t, 42.3, 42.75, "out")) * 80 });
+
+  /* ── Outro ── */
+  const o = seg(t, 43.0, 43.8);
+  const outro = $("#outro");
+  outro.style.opacity = o;
+  outro.querySelectorAll(".line > span").forEach((s, i) => (s.style.transform = `translateY(${(1 - seg(t, 43.0 + i * 0.1, 43.9 + i * 0.1, "expo")) * 105}%)`));
+  $("#fade").style.opacity = seg(t, 44.55, 45.0) * 0.0;
+}
+window.render = render;
+
+/* Preview helpers: ?t=12.5 renders one frame, ?play plays in real time */
+const q = new URLSearchParams(location.search);
+window.READY = Promise.all([document.fonts.ready, ...[...document.images].map((i) => (i.complete ? 0 : new Promise((r) => (i.onload = i.onerror = r))))]);
+window.READY.then(() => {
+  render(Number(q.get("t") || 0));
+  if (q.has("play")) { const t0 = performance.now(); const loop = () => { render(((performance.now() - t0) / 1000) % DURATION); requestAnimationFrame(loop); }; loop(); }
+});
+</script>
+</body>
+</html>
