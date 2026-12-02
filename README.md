@@ -1,6 +1,12 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AURELLE — Luxury Skincare Storefront
 
-## Getting Started
+E-commerce demo for a fictional skincare brand: 35-product catalogue, routine finder and theme variants. Built with Next.js, React, Tailwind CSS, Framer Motion and Lenis.
+
+> **© 2026 Chaymae Belamkadem (CraftCode) — All rights reserved.**
+> This code is shared for portfolio viewing only. Copying, reuse, modification or redistribution is not permitted without written permission — see [LICENSE](LICENSE).
+> Live demo: https://aurelle-skincare-craftcode.netlify.app · Portfolio: https://chaymae-bela-portfolio.netlify.app
+
+## Development
 
 First, run the development server:
 
